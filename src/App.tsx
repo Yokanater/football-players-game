@@ -5,7 +5,6 @@ import {
   Eye,
   RotateCcw,
   Search,
-  Shield,
   X,
 } from 'lucide-react'
 import { useMemo, useState } from 'react'
@@ -56,22 +55,6 @@ function playerRows(players: Player[]) {
     players.filter((player) => player.position === 'GK'),
   ]
   return groups.filter((group) => group.length > 0)
-}
-
-function Crest({ clubName }: { clubName: string }) {
-  const initials = clubName
-    .split(/\s+/)
-    .filter((word) => !['and', '&', 'of'].includes(word.toLowerCase()))
-    .slice(0, 2)
-    .map((word) => word[0])
-    .join('')
-
-  return (
-    <div className="crest" aria-label={`${clubName} placeholder crest`}>
-      <Shield aria-hidden="true" />
-      <span>{initials}</span>
-    </div>
-  )
 }
 
 function PlayerCard({
@@ -200,10 +183,7 @@ export function App() {
       <header className="site-header">
         <a className="brand" href="/" aria-label="Missing XI home">
           <span className="brand-ball" aria-hidden="true" />
-          <span>
-            <strong>Missing XI</strong>
-            <small>Premier League archive</small>
-          </span>
+          <strong>Missing XI</strong>
         </a>
 
         <div className="header-actions">
@@ -245,20 +225,11 @@ export function App() {
 
       <main>
         <section className="match-heading">
-          <div className="fixture-label">
-            <span>{mode === 'daily' ? 'Daily team sheet · #001' : 'Archive practice'}</span>
-            <span>{puzzle.matchesPlayed} league matches</span>
-          </div>
-          <div className="club-title">
-            <Crest clubName={puzzle.club.name} />
-            <div>
-              <p>Who started most often?</p>
-              <h1>
-                {puzzle.club.name}
-                <span>{puzzle.season}</span>
-              </h1>
-            </div>
-          </div>
+          <h1>
+            <span className="club-name">{puzzle.club.name}</span>
+            <span className="season-divider" aria-hidden="true">/</span>
+            <span className="season">{puzzle.season.replace('/', '–')}</span>
+          </h1>
         </section>
 
         <div className="game-layout">
@@ -373,13 +344,6 @@ export function App() {
         </div>
       </main>
 
-      <footer>
-        <span>
-          {archive.metadata.teamSeasonCount} club-seasons · {archive.metadata.coverage.start}–
-          {archive.metadata.coverage.end}
-        </span>
-        <span>Built from recorded league starts</span>
-      </footer>
     </div>
   )
 }
