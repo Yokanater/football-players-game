@@ -230,6 +230,19 @@ main {
   white-space: nowrap;
 }
 
+.formation-label {
+  padding: 7px 11px 6px;
+  border: 1px solid rgba(99, 59, 188, 0.2);
+  border-radius: 999px;
+  background: #eeeaff;
+  color: var(--violet-dark);
+  font-family: 'DM Mono', monospace;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+
 .game-layout {
   max-width: 1280px;
   margin: 0 auto;
@@ -751,7 +764,8 @@ main {
     overflow-wrap: anywhere;
   }
 
-  .season {
+  .season,
+  .formation-label {
     padding: 6px 9px 5px;
     font-size: 10px;
   }

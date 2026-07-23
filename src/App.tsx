@@ -20,6 +20,8 @@ type Player = {
   appearances: number
   starts: number
   startRank: number
+  formationRole: string
+  roleSource: string
   selectedInXi: boolean
 }
 
@@ -33,6 +35,9 @@ type TeamSeason = {
     website: string | null
   }
   matchesPlayed: number
+  formation: string
+  formationSource: string
+  formationMatches: number
   startingXi: Player[]
 }
 
@@ -48,13 +53,27 @@ const dailyPuzzle = featuredPuzzle ?? teamSeasons[dailyIndex(teamSeasons.length)
 const MAX_MISSES = 3
 
 function playerRows(players: Player[]) {
+  const roleOrder: Record<Player['position'], Record<string, number>> = {
+    FWD: { LW: 0, ST: 1, RW: 2 },
+    MID: { LM: 0, CDM: 1, CM: 2, CAM: 3, RM: 4 },
+    DEF: { LWB: 0, LB: 1, CB: 2, RB: 3, RWB: 4 },
+    GK: { GK: 0 },
+  }
   const groups = [
     players.filter((player) => player.position === 'FWD'),
     players.filter((player) => player.position === 'MID'),
     players.filter((player) => player.position === 'DEF'),
     players.filter((player) => player.position === 'GK'),
   ]
-  return groups.filter((group) => group.length > 0)
+  return groups
+    .filter((group) => group.length > 0)
+    .map((group) =>
+      [...group].sort(
+        (left, right) =>
+          (roleOrder[left.position][left.formationRole] ?? 99) -
+          (roleOrder[right.position][right.formationRole] ?? 99),
+      ),
+    )
 }
 
 function PlayerCard({
@@ -71,15 +90,15 @@ function PlayerCard({
       className={`player-card ${solved ? 'is-solved' : ''} ${revealed && !solved ? 'is-revealed' : ''}`}
       aria-label={
         solved || revealed
-          ? `${player.name}, ${player.position}, ${player.starts} starts`
-          : `Unknown ${player.position}, ${player.starts} starts`
+          ? `${player.name}, ${player.formationRole}, ${player.starts} starts`
+          : `Unknown ${player.formationRole}, ${player.starts} starts`
       }
     >
       <div className="player-token" aria-hidden="true">
         <span>{solved ? <Check /> : revealed ? player.startRank : '?'}</span>
       </div>
       <div className="player-copy">
-        <strong>{solved || revealed ? player.name : player.position}</strong>
+        <strong>{solved || revealed ? player.name : player.formationRole}</strong>
         <span>{player.starts} starts</span>
       </div>
     </div>
@@ -226,6 +245,7 @@ export function App() {
             <span className="club-name">{puzzle.club.name}</span>
             <span className="season-divider" aria-hidden="true">/</span>
             <span className="season">{puzzle.season.replace('/', '–')}</span>
+            <span className="formation-label">{puzzle.formation}</span>
           </h1>
         </section>
 

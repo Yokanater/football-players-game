@@ -32,6 +32,8 @@ CREATE TABLE team_seasons (
   club_name TEXT NOT NULL,
   source_id INTEGER NOT NULL REFERENCES sources(id),
   matches_played INTEGER NOT NULL,
+  formation TEXT NOT NULL,
+  formation_source TEXT NOT NULL,
   xi_complete INTEGER NOT NULL CHECK (xi_complete IN (0, 1)),
   UNIQUE (season, club_id)
 );
@@ -42,6 +44,8 @@ CREATE TABLE player_team_seasons (
   appearances INTEGER NOT NULL,
   starts INTEGER NOT NULL,
   start_rank INTEGER NOT NULL,
+  formation_role TEXT,
+  role_source TEXT,
   selected_in_xi INTEGER NOT NULL CHECK (selected_in_xi IN (0, 1)),
   PRIMARY KEY (team_season_id, player_id)
 );

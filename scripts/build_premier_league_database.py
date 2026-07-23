@@ -2,8 +2,9 @@
 """Build the Premier League club-season starting-XI database.
 
 The source records every player appearance and whether it was in the starting
-lineup. A club-season's representative XI is the eleven players with the most
-league starts, with appearances and name used only as deterministic tie-breaks.
+lineup. The representative XI uses the club-season's most common broad starting
+shape and selects the most-used players within its goalkeeper, defender,
+midfielder, and forward lines.
 """
 
 from __future__ import annotations
@@ -65,6 +66,55 @@ def normalize_position(position: str | None) -> str:
         "forward": "FWD",
     }
     return mapping.get(normalized, normalized.upper())
+
+
+def formation_roles(position: str, count: int) -> list[str]:
+    """Return rough tactical slots for one broad positional line.
+
+    Historical source rows only distinguish goalkeeper, defender, midfielder,
+    and forward. Central/wide/left/right slots are therefore derived labels,
+    not claimed as source-recorded player roles.
+    """
+
+    templates = {
+        "GK": {
+            1: ["GK"],
+            2: ["GK", "GK"],
+        },
+        "DEF": {
+            1: ["CB"],
+            2: ["CB", "CB"],
+            3: ["CB", "CB", "CB"],
+            4: ["CB", "CB", "LB", "RB"],
+            5: ["CB", "CB", "CB", "LWB", "RWB"],
+            6: ["CB", "CB", "CB", "CB", "LWB", "RWB"],
+            7: ["CB", "CB", "CB", "CB", "CB", "LWB", "RWB"],
+        },
+        "MID": {
+            1: ["CM"],
+            2: ["CDM", "CM"],
+            3: ["CDM", "CM", "CAM"],
+            4: ["LM", "CDM", "CM", "RM"],
+            5: ["CM", "CDM", "CAM", "LM", "RM"],
+            6: ["CM", "CDM", "CM", "CAM", "LM", "RM"],
+            7: ["CM", "CDM", "CM", "CM", "CAM", "LM", "RM"],
+        },
+        "FWD": {
+            1: ["ST"],
+            2: ["ST", "ST"],
+            3: ["ST", "LW", "RW"],
+            4: ["ST", "ST", "LW", "RW"],
+            5: ["ST", "ST", "ST", "LW", "RW"],
+        },
+    }
+    known = templates.get(position, {}).get(count)
+    if known is not None:
+        return known
+    return [position] * count
+
+
+def shape_label(shape: tuple[int, int, int]) -> str:
+    return "-".join(str(value) for value in shape)
 
 
 def read_csv_from_zip(
@@ -135,6 +185,7 @@ def build() -> tuple[int, int, int]:
     appearances: Counter[tuple[str, str, str]] = Counter()
     starts: Counter[tuple[str, str, str]] = Counter()
     matches_by_team: dict[tuple[str, str], set[str]] = defaultdict(set)
+    lineup_positions: dict[tuple[str, str, str], Counter[str]] = defaultdict(Counter)
 
     for match_id, match in matches.items():
         season = match["season"]
@@ -156,9 +207,20 @@ def build() -> tuple[int, int, int]:
         appearances[key] += 1
         if as_int(row.get("is_in_starting_11")) == 1:
             starts[key] += 1
+            lineup_positions[
+                (match["season"], club_id, row["match_id"])
+            ][players[player_id]["position"]] += 1
 
     if missing_players:
         raise ValueError(f"Appearance rows reference unknown players: {missing_players}")
+
+    formation_counts: dict[tuple[str, str], Counter[tuple[int, int, int]]] = (
+        defaultdict(Counter)
+    )
+    for (season, club_id, _match_id), counts in lineup_positions.items():
+        shape = (counts["DEF"], counts["MID"], counts["FWD"])
+        if counts["GK"] == 1 and sum(shape) == 10:
+            formation_counts[(season, club_id)][shape] += 1
 
     rosters: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
     for (season, club_id, player_id), appearance_count in appearances.items():
@@ -188,11 +250,58 @@ def build() -> tuple[int, int, int]:
         )
         for index, player in enumerate(ranked, start=1):
             player["startRank"] = index
-            player["selectedInXi"] = index <= 11
+            player["selectedInXi"] = False
+            player["formationRole"] = None
+            player["roleSource"] = None
+
+        shapes = formation_counts[(season, club_id)]
+        if shapes:
+            # Prefer the most frequently observed starting shape. Conventional
+            # four-player defences break exact ties deterministically.
+            shape = max(
+                shapes,
+                key=lambda candidate: (
+                    shapes[candidate],
+                    -abs(candidate[0] - 4),
+                    -abs(candidate[1] - 4),
+                    candidate,
+                ),
+            )
+        else:
+            fallback = Counter(player["position"] for player in ranked[:11])
+            shape = (fallback["DEF"], fallback["MID"], fallback["FWD"])
+
+        quotas = {
+            "GK": 1,
+            "DEF": shape[0],
+            "MID": shape[1],
+            "FWD": shape[2],
+        }
+        xi: list[dict[str, Any]] = []
+        for position in ("GK", "DEF", "MID", "FWD"):
+            candidates = [player for player in ranked if player["position"] == position]
+            selected = candidates[: quotas[position]]
+            roles = formation_roles(position, len(selected))
+            for player, role in zip(selected, roles, strict=True):
+                player["selectedInXi"] = True
+                player["formationRole"] = role
+                player["roleSource"] = "derived-from-most-used-shape"
+                xi.append(player)
+
+        if len(xi) < 11:
+            selected_ids = {player["playerId"] for player in xi}
+            for player in ranked:
+                if player["playerId"] in selected_ids:
+                    continue
+                player["selectedInXi"] = True
+                player["formationRole"] = player["position"]
+                player["roleSource"] = "fallback-broad-position"
+                xi.append(player)
+                if len(xi) == 11:
+                    break
 
         season_start_year = int(season[:4])
         team_season_id = f"PL-{season_start_year}-{club_id}"
-        xi = [player for player in ranked if player["selectedInXi"]]
         team_seasons.append(
             {
                 "id": team_season_id,
@@ -201,6 +310,9 @@ def build() -> tuple[int, int, int]:
                 "seasonStartYear": season_start_year,
                 "club": clubs[club_id],
                 "matchesPlayed": len(match_ids),
+                "formation": shape_label(shape),
+                "formationSource": "most-common-match-starting-shape",
+                "formationMatches": shapes[shape],
                 "xiComplete": len(xi) == 11,
                 "startingXi": xi,
                 "_roster": ranked,
@@ -257,8 +369,8 @@ def build() -> tuple[int, int, int]:
                 """
                 INSERT INTO team_seasons
                   (id, season, season_start_year, club_id, club_name, source_id,
-                   matches_played, xi_complete)
-                VALUES (?, ?, ?, ?, ?, 1, ?, ?)
+                   matches_played, formation, formation_source, xi_complete)
+                VALUES (?, ?, ?, ?, ?, 1, ?, ?, ?, ?)
                 """,
                 (
                     team_season["id"],
@@ -267,6 +379,8 @@ def build() -> tuple[int, int, int]:
                     team_season["club"]["id"],
                     team_season["club"]["name"],
                     team_season["matchesPlayed"],
+                    team_season["formation"],
+                    team_season["formationSource"],
                     int(team_season["xiComplete"]),
                 ),
             )
@@ -274,8 +388,8 @@ def build() -> tuple[int, int, int]:
                 """
                 INSERT INTO player_team_seasons
                   (team_season_id, player_id, appearances, starts, start_rank,
-                   selected_in_xi)
-                VALUES (?, ?, ?, ?, ?, ?)
+                   formation_role, role_source, selected_in_xi)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 [
                     (
@@ -284,6 +398,8 @@ def build() -> tuple[int, int, int]:
                         player["appearances"],
                         player["starts"],
                         player["startRank"],
+                        player["formationRole"],
+                        player["roleSource"],
                         int(player["selectedInXi"]),
                     )
                     for player in team_season["_roster"]
@@ -305,8 +421,8 @@ def build() -> tuple[int, int, int]:
     json_payload = {
         "metadata": {
             "description": (
-                "Representative Premier League starting XI for each club-season, "
-                "ranked by recorded league starts."
+                "Representative Premier League XI for each club-season, fitted "
+                "to its most commonly recorded broad starting shape."
             ),
             "source": SOURCE_NAME,
             "sourceUrl": SOURCE_PAGE,
@@ -317,8 +433,14 @@ def build() -> tuple[int, int, int]:
             "clubCount": len(unique_clubs),
             "playersPerTeamSeason": 11,
             "selectionRule": (
-                "Most Premier League starts for the club-season; appearances "
-                "and player name are deterministic tie-breaks."
+                "The most common defender-midfielder-forward count across actual "
+                "match starting lineups sets the shape. The players with the most "
+                "starts in each broad line fill that representative XI."
+            ),
+            "roleRule": (
+                "GK/DEF/MID/FWD are source positions. Detailed roles such as LB, "
+                "CB, CDM, CAM, and RW are derived tactical slots within the shape "
+                "and do not claim a source-recorded side for each player."
             ),
         },
         "teamSeasons": public_team_seasons,
