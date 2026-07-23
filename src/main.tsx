@@ -1,6 +1,5 @@
-import '@fontsource-variable/archivo'
-import '@fontsource/ibm-plex-mono/500.css'
-import '@fontsource/ibm-plex-mono/700.css'
+import '@fontsource-variable/space-grotesk'
+import '@fontsource/dm-mono/500.css'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 

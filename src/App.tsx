@@ -75,16 +75,13 @@ function PlayerCard({
           : `Unknown ${player.position}, ${player.starts} starts`
       }
     >
-      <div className="shirt" aria-hidden="true">
-        <span>{solved || revealed ? player.startRank : '?'}</span>
+      <div className="player-token" aria-hidden="true">
+        <span>{solved ? <Check /> : revealed ? player.startRank : '?'}</span>
       </div>
       <div className="player-copy">
-        <strong>{solved || revealed ? player.name : 'Missing player'}</strong>
-        <span>
-          {player.position} · {player.starts} starts
-        </span>
+        <strong>{solved || revealed ? player.name : player.position}</strong>
+        <span>{player.starts} starts</span>
       </div>
-      {solved && <Check className="card-check" aria-hidden="true" />}
     </div>
   )
 }
@@ -262,26 +259,28 @@ export function App() {
           <aside className="control-panel">
             <div className="progress-block">
               <div>
-                <span className="eyebrow">Team sheet</span>
+                <span className="eyebrow">Players found</span>
                 <strong>
-                  {String(solved.size).padStart(2, '0')}
-                  <span>/11</span>
+                  {solved.size}
+                  <span> of 11</span>
                 </strong>
               </div>
               <div className="progress-track" aria-label={`${solved.size} of 11 found`}>
-                <span style={{ width: `${(solved.size / 11) * 100}%` }} />
+                {Array.from({ length: 11 }, (_, index) => (
+                  <span className={index < solved.size ? 'filled' : ''} key={index} />
+                ))}
               </div>
             </div>
 
             <form className="guess-form" onSubmit={submitGuess}>
-              <label htmlFor="player-guess">Name a player</label>
+              <label htmlFor="player-guess">Guess a player</label>
               <div className="input-wrap">
                 <Search aria-hidden="true" />
                 <input
                   id="player-guess"
                   value={guess}
                   onChange={(event) => setGuess(event.target.value)}
-                  placeholder="Start typing…"
+                  placeholder="Search players"
                   autoComplete="off"
                   disabled={ended}
                 />
