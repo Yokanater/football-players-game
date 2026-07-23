@@ -3,6 +3,20 @@
 Historical Premier League team-season data for a football version of Missing
 Rotation.
 
+## First UI
+
+The current prototype is a responsive React/Vite game called **Missing XI**.
+It includes a featured Daily puzzle, random Practice puzzles, player
+autocomplete, three-strike scoring, reveal controls, and formation rows driven
+by the database.
+
+```bash
+bun install
+bun run dev
+```
+
+The local app runs at `http://localhost:3001`.
+
 ## Database status
 
 - Premier League seasons covered: 1992/93 through 2020/21
