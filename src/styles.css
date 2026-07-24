@@ -9,7 +9,7 @@
   --mint: #c8ffb5;
   --pitch: #43b875;
   --pitch-dark: #319a60;
-  --cloud: #f7f5fb;
+  --cloud: #f2eff8;
   --white: #ffffff;
   --muted: #8b8094;
   --line: #ded9e5;
@@ -26,12 +26,35 @@ html {
 }
 
 body {
+  position: relative;
+  isolation: isolate;
   min-width: 320px;
   min-height: 100vh;
   margin: 0;
   background:
-    radial-gradient(circle at 8% 4%, rgba(108, 76, 255, 0.08), transparent 24rem),
-    var(--cloud);
+    radial-gradient(circle at 5% 3%, rgba(255, 255, 255, 0.96) 0 2%, rgba(108, 76, 255, 0.1) 10%, transparent 27rem),
+    radial-gradient(circle at 95% 3%, rgba(255, 255, 255, 0.9) 0 2%, rgba(200, 255, 181, 0.16) 10%, transparent 27rem),
+    linear-gradient(180deg, #f8f6fc 0%, var(--cloud) 48%, #eae6f2 100%);
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse 92% 48% at 50% 111%,
+      transparent 0 56%,
+      rgba(42, 17, 56, 0.045) 56.2% 57%,
+      transparent 57.2% 64%,
+      rgba(42, 17, 56, 0.035) 64.2% 65%,
+      transparent 65.2% 72%,
+      rgba(42, 17, 56, 0.025) 72.2% 73%,
+      transparent 73.2%
+    );
+  opacity: 0.72;
 }
 
 button,
@@ -68,6 +91,8 @@ a:focus-visible {
 }
 
 .app-shell {
+  position: relative;
+  z-index: 0;
   width: min(1400px, 100%);
   min-height: 100vh;
   margin: 0 auto;
