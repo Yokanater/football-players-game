@@ -15,6 +15,7 @@ import json
 import os
 import shutil
 import sqlite3
+import ssl
 import tempfile
 import urllib.request
 import zipfile
@@ -204,7 +205,10 @@ def download_source(destination: Path) -> str:
         SOURCE_DOWNLOAD,
         headers={"User-Agent": "football-players-game-data-builder/2.0"},
     )
-    with urllib.request.urlopen(request, timeout=180) as response:
+    context = ssl.create_default_context()
+    if context.get_ca_certs() == [] and Path("/etc/ssl/cert.pem").is_file():
+        context = ssl.create_default_context(cafile="/etc/ssl/cert.pem")
+    with urllib.request.urlopen(request, timeout=180, context=context) as response:
         with destination.open("wb") as archive_file:
             shutil.copyfileobj(response, archive_file)
     return datetime.now(UTC).isoformat()
@@ -523,12 +527,13 @@ def write_database(
             output.execute(
                 """
                 INSERT INTO team_seasons
-                  (id, season, season_start_year, club_id, club_name, source_id,
+                  (id, competition, season, season_start_year, club_id, club_name, source_id,
                    matches_played, formation, formation_source, xi_complete)
-                VALUES (?, ?, ?, ?, ?, 1, ?, ?, ?, ?)
+                VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?)
                 """,
                 (
                     team_season["id"],
+                    team_season["competition"],
                     team_season["season"],
                     team_season["seasonStartYear"],
                     team_season["club"]["id"],

@@ -26,6 +26,7 @@ CREATE TABLE players (
 
 CREATE TABLE team_seasons (
   id TEXT PRIMARY KEY,
+  competition TEXT NOT NULL,
   season TEXT NOT NULL,
   season_start_year INTEGER NOT NULL,
   club_id TEXT NOT NULL REFERENCES clubs(id),
@@ -51,6 +52,7 @@ CREATE TABLE player_team_seasons (
 );
 
 CREATE INDEX idx_team_seasons_season ON team_seasons(season_start_year);
+CREATE INDEX idx_team_seasons_competition ON team_seasons(competition);
 CREATE INDEX idx_team_seasons_club ON team_seasons(club_id);
 CREATE INDEX idx_player_team_seasons_xi
   ON player_team_seasons(team_season_id, selected_in_xi, start_rank);

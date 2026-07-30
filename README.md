@@ -32,8 +32,9 @@ The local app runs at `http://localhost:3001`.
 
 The build produces:
 
-- `data/premier_league.sqlite` — normalized SQLite database
-- `data/team_seasons.json` — Premier League app export
+- `data/football.sqlite` — combined normalized four-league database
+- `data/team_seasons.json` — combined app export
+- `data/premier_league.sqlite` and `data/premier_league_team_seasons.json`
 - `data/la_liga.sqlite` and `data/la_liga_team_seasons.json`
 - `data/bundesliga.sqlite` and `data/bundesliga_team_seasons.json`
 - `data/ligue_1.sqlite` and `data/ligue_1_team_seasons.json`

@@ -27,6 +27,7 @@ type Player = {
 
 type TeamSeason = {
   id: string
+  competition: string
   season: string
   seasonStartYear: number
   club: {
@@ -42,6 +43,9 @@ type TeamSeason = {
 }
 
 const teamSeasons = archive.teamSeasons as TeamSeason[]
+const competitionCount = new Set(
+  teamSeasons.map((record) => record.competition),
+).size
 const playerNames = Array.from(
   new Set(teamSeasons.flatMap((record) => record.startingXi.map((player) => player.name))),
 ).sort((left, right) => left.localeCompare(right))
@@ -241,125 +245,153 @@ export function App() {
 
       <main>
         <section className="match-heading">
-          <h1>
-            <span className="club-name">{puzzle.club.name}</span>
-            <span className="season-divider" aria-hidden="true">/</span>
-            <span className="season">{puzzle.season.replace('/', '–')}</span>
-            <span className="formation-label">{puzzle.formation}</span>
-          </h1>
+          <div className="club-stamp" aria-hidden="true">
+            <span>{puzzle.club.name.charAt(0)}</span>
+          </div>
+          <div className="heading-copy">
+            <span className="match-kicker">
+              {puzzle.competition} · Who started most often?
+            </span>
+            <h1>
+              <span className="club-name">{puzzle.club.name}</span>
+              <span className="season-divider" aria-hidden="true">/</span>
+              <span className="season">{puzzle.season.replace('/', '–')}</span>
+            </h1>
+          </div>
+          <div className="formation-label">
+            <span>Shape</span>
+            <strong>{puzzle.formation}</strong>
+          </div>
         </section>
 
-        <div className="game-layout">
-          <section className="pitch-wrap" aria-label="Starting eleven pitch">
-            <div className="floodlights" aria-hidden="true" />
-            <div className="pitch">
-              <div className="pitch-markings" aria-hidden="true">
-                <span className="halfway" />
-                <span className="centre-circle" />
-                <span className="box box-top" />
-                <span className="box box-bottom" />
+        <div className="game-board">
+          <div className="game-layout">
+            <section className="pitch-wrap" aria-label="Starting eleven pitch">
+              <div className="pitch-toolbar">
+                <span>Starting XI</span>
               </div>
-              <div className="formation">
-                {rows.map((row, rowIndex) => (
-                  <div className="formation-row" key={`${row[0]?.position}-${rowIndex}`}>
-                    {row.map((player) => (
-                      <PlayerCard
-                        key={player.playerId}
-                        player={player}
-                        solved={solved.has(player.playerId)}
-                        revealed={revealed}
-                      />
-                    ))}
-                  </div>
-                ))}
-              </div>
-            </div>
-          </section>
-
-          <aside className="control-panel">
-            <div className="progress-block">
-              <div>
-                <span className="eyebrow">Players found</span>
-                <strong>
-                  {solved.size}
-                  <span> of 11</span>
-                </strong>
-              </div>
-              <div className="progress-track" aria-label={`${solved.size} of 11 found`}>
-                {Array.from({ length: 11 }, (_, index) => (
-                  <span className={index < solved.size ? 'filled' : ''} key={index} />
-                ))}
-              </div>
-            </div>
-
-            <form className="guess-form" onSubmit={submitGuess}>
-              <label htmlFor="player-guess">Guess a player</label>
-              <div className="input-wrap">
-                <Search aria-hidden="true" />
-                <input
-                  id="player-guess"
-                  value={guess}
-                  onChange={(event) => setGuess(event.target.value)}
-                  placeholder="Search players"
-                  autoComplete="off"
-                  disabled={ended}
-                />
-                <button type="submit" disabled={!guess.trim() || ended} aria-label="Submit guess">
-                  <ArrowRight aria-hidden="true" />
-                </button>
-              </div>
-              {suggestions.length > 0 && (
-                <div className="suggestions">
-                  {suggestions.map((name) => (
-                    <button key={name} type="button" onClick={() => setGuess(name)}>
-                      {name}
-                    </button>
+              <div className="pitch">
+                <div className="pitch-markings" aria-hidden="true">
+                  <span className="halfway" />
+                  <span className="centre-circle" />
+                  <span className="box box-top" />
+                  <span className="box box-bottom" />
+                </div>
+                <div className="formation">
+                  {rows.map((row, rowIndex) => (
+                    <div className="formation-row" key={`${row[0]?.position}-${rowIndex}`}>
+                      {row.map((player) => (
+                        <PlayerCard
+                          key={player.playerId}
+                          player={player}
+                          solved={solved.has(player.playerId)}
+                          revealed={revealed}
+                        />
+                      ))}
+                    </div>
                   ))}
                 </div>
-              )}
-            </form>
-
-            <p className="game-message" aria-live="polite">
-              {message}
-            </p>
-
-            <div className="strikes">
-              <div className="strikes-label">
-                <span>Strikes</span>
-                <span>{misses.length}/{MAX_MISSES}</span>
               </div>
-              <div className="strike-marks" aria-label={`${misses.length} strikes used`}>
-                {[0, 1, 2].map((index) => (
-                  <span className={index < misses.length ? 'used' : ''} key={index}>
-                    <X aria-hidden="true" />
-                  </span>
-                ))}
-              </div>
-              {misses.length > 0 && (
-                <p>{misses.join(' · ')}</p>
-              )}
-            </div>
+            </section>
 
-            <div className="panel-actions">
-              <button
-                className="secondary-button"
-                onClick={() => {
-                  setRevealed(true)
-                  setMessage('The full team sheet is revealed.')
-                }}
-                disabled={ended}
-              >
-                <Eye aria-hidden="true" />
-                Reveal XI
-              </button>
-              {mode === 'practice' && (
-                <button className="primary-button" onClick={nextPractice}>
-                  <RotateCcw aria-hidden="true" />
-                  Next club
+            <aside className="control-panel">
+              <div className="panel-intro">
+                <span className="eyebrow">Three strikes</span>
+                <h2>Name the team sheet</h2>
+                <p>Find the eleven players with the most league starts.</p>
+              </div>
+
+              <div className="progress-block">
+                <div>
+                  <span className="eyebrow">Players found</span>
+                  <strong>
+                    {String(solved.size).padStart(2, '0')}
+                    <span>/11</span>
+                  </strong>
+                </div>
+                <div className="progress-track" aria-label={`${solved.size} of 11 found`}>
+                  {Array.from({ length: 11 }, (_, index) => (
+                    <span className={index < solved.size ? 'filled' : ''} key={index} />
+                  ))}
+                </div>
+              </div>
+
+              <form className="guess-form" onSubmit={submitGuess}>
+                <label htmlFor="player-guess">Player name</label>
+                <div className="input-wrap">
+                  <Search aria-hidden="true" />
+                  <input
+                    id="player-guess"
+                    value={guess}
+                    onChange={(event) => setGuess(event.target.value)}
+                    placeholder="Type a footballer"
+                    autoComplete="off"
+                    disabled={ended}
+                  />
+                  <button type="submit" disabled={!guess.trim() || ended} aria-label="Submit guess">
+                    <ArrowRight aria-hidden="true" />
+                    <span>Guess</span>
+                  </button>
+                </div>
+                {suggestions.length > 0 && (
+                  <div className="suggestions">
+                    {suggestions.map((name) => (
+                      <button key={name} type="button" onClick={() => setGuess(name)}>
+                        {name}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </form>
+
+              <p className="game-message" aria-live="polite">
+                {message}
+              </p>
+
+              <div className="strikes">
+                <div className="strikes-label">
+                  <span>Missed guesses</span>
+                  <span>{misses.length}/{MAX_MISSES}</span>
+                </div>
+                <div className="strike-marks" aria-label={`${misses.length} strikes used`}>
+                  {[0, 1, 2].map((index) => (
+                    <span className={index < misses.length ? 'used' : ''} key={index}>
+                      <X aria-hidden="true" />
+                    </span>
+                  ))}
+                </div>
+                {misses.length > 0 && (
+                  <p>{misses.join(' · ')}</p>
+                )}
+              </div>
+
+              <div className="panel-actions">
+                <button
+                  className="secondary-button"
+                  onClick={() => {
+                    setRevealed(true)
+                    setMessage('The full team sheet is revealed.')
+                  }}
+                  disabled={ended}
+                >
+                  <Eye aria-hidden="true" />
+                  Reveal XI
                 </button>
-              )}
-            </div>
-          </aside>
+                {mode === 'practice' && (
+                  <button className="primary-button" onClick={nextPractice}>
+                    <RotateCcw aria-hidden="true" />
+                    Next club
+                  </button>
+                )}
+              </div>
+            </aside>
+          </div>
+
+          <footer className="archive-strip">
+            <span>Top eleven by recorded league starts</span>
+            <span>{teamSeasons.length.toLocaleString()} club-seasons in the archive</span>
+            <span>{competitionCount} leagues · one archive</span>
+          </footer>
         </div>
       </main>
 

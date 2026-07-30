@@ -61,3 +61,27 @@ if [[ ${#european_leagues[@]} -gt 0 ]]; then
       --leagues "${european_leagues[@]}"
   fi
 fi
+
+combined_inputs=(
+  data/premier_league.sqlite
+  data/premier_league_team_seasons.json
+  data/la_liga.sqlite
+  data/la_liga_team_seasons.json
+  data/bundesliga.sqlite
+  data/bundesliga_team_seasons.json
+  data/ligue_1.sqlite
+  data/ligue_1_team_seasons.json
+)
+combined_ready=true
+for input in "${combined_inputs[@]}"; do
+  if [[ ! -f "$input" ]]; then
+    combined_ready=false
+    break
+  fi
+done
+
+if [[ "$combined_ready" == true ]]; then
+  python3 scripts/build_combined_database.py
+else
+  echo "Combined archive skipped until all four league outputs exist."
+fi

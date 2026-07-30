@@ -14,6 +14,7 @@ import io
 import json
 import os
 import sqlite3
+import ssl
 import tempfile
 import urllib.request
 import zipfile
@@ -27,7 +28,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = ROOT / "data"
 SCHEMA_PATH = DATA_DIR / "schema.sql"
 SQLITE_PATH = DATA_DIR / "premier_league.sqlite"
-JSON_PATH = DATA_DIR / "team_seasons.json"
+JSON_PATH = DATA_DIR / "premier_league_team_seasons.json"
 
 SOURCE_NAME = "Soccer Dataset — Barclays Premier League"
 SOURCE_PAGE = (
@@ -35,7 +36,7 @@ SOURCE_PAGE = (
 )
 SOURCE_DOWNLOAD = (
     "https://www.kaggle.com/api/v1/datasets/download/"
-    "narekzamanyan/barclays-premier-league"
+    "narekzamanyan/barclays-premier-league?datasetVersionNumber=8"
 )
 SOURCE_START = "1992/93"
 SOURCE_END = "2020/21"
@@ -133,7 +134,10 @@ def download_source() -> tuple[bytes, str]:
         SOURCE_DOWNLOAD,
         headers={"User-Agent": "football-players-game-data-builder/1.0"},
     )
-    with urllib.request.urlopen(request, timeout=120) as response:
+    context = ssl.create_default_context()
+    if context.get_ca_certs() == [] and Path("/etc/ssl/cert.pem").is_file():
+        context = ssl.create_default_context(cafile="/etc/ssl/cert.pem")
+    with urllib.request.urlopen(request, timeout=120, context=context) as response:
         return response.read(), datetime.now(UTC).isoformat()
 
 
@@ -368,12 +372,13 @@ def build() -> tuple[int, int, int]:
             connection.execute(
                 """
                 INSERT INTO team_seasons
-                  (id, season, season_start_year, club_id, club_name, source_id,
+                  (id, competition, season, season_start_year, club_id, club_name, source_id,
                    matches_played, formation, formation_source, xi_complete)
-                VALUES (?, ?, ?, ?, ?, 1, ?, ?, ?, ?)
+                VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?)
                 """,
                 (
                     team_season["id"],
+                    team_season["competition"],
                     team_season["season"],
                     team_season["seasonStartYear"],
                     team_season["club"]["id"],
