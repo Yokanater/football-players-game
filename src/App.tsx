@@ -234,7 +234,7 @@ export function App() {
             <span className="eyebrow">How to play</span>
             <p>
               Name the eleven players who started the most league matches for the
-              displayed club-season. Accents and apostrophes are optional.
+              displayed club season. Accents and apostrophes are optional.
             </p>
           </div>
           <button onClick={() => setShowRules(false)} aria-label="Close rules">
@@ -389,7 +389,7 @@ export function App() {
 
           <footer className="archive-strip">
             <span>Top eleven by recorded league starts</span>
-            <span>{teamSeasons.length.toLocaleString()} club-seasons in the archive</span>
+            <span>{teamSeasons.length.toLocaleString()} club seasons in the archive</span>
             <span>{competitionCount} leagues · one archive</span>
           </footer>
         </div>
