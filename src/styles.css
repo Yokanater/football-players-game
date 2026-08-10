@@ -864,6 +864,159 @@ main {
   }
 }
 
+/* Keep the full match board in view on laptop-sized displays. */
+@media (min-width: 1041px) and (max-width: 1440px),
+  (min-width: 1041px) and (max-height: 820px) {
+  .app-shell {
+    padding: 0 20px 8px;
+  }
+
+  .site-header {
+    min-height: 60px;
+  }
+
+  .brand-ball {
+    width: 31px;
+  }
+
+  .brand strong {
+    font-size: 25px;
+  }
+
+  .mode-switch button {
+    min-width: 82px;
+    min-height: 31px;
+    padding-inline: 13px;
+  }
+
+  .icon-button {
+    width: 38px;
+  }
+
+  main {
+    padding-top: 17px;
+  }
+
+  .match-heading {
+    max-width: 1220px;
+    grid-template-columns: 62px minmax(0, 1fr) auto;
+    gap: 14px;
+    margin-bottom: 12px;
+  }
+
+  .club-stamp {
+    width: 58px;
+    box-shadow: 4px 4px 0 var(--tomato);
+  }
+
+  .club-stamp span {
+    width: 35px;
+    font-size: 24px;
+  }
+
+  .club-name {
+    font-size: clamp(48px, 5vw, 66px);
+  }
+
+  .season {
+    padding: 4px 7px 3px;
+    font-size: 11px;
+  }
+
+  .formation-label {
+    min-width: 64px;
+    padding: 6px 8px 5px;
+  }
+
+  .formation-label strong {
+    font-size: 19px;
+  }
+
+  .game-board {
+    max-width: 1220px;
+    box-shadow: 8px 8px 0 rgba(16, 34, 45, 0.16);
+  }
+
+  .game-layout {
+    grid-template-columns: minmax(0, 1fr) 326px;
+  }
+
+  .pitch-wrap {
+    padding: 8px;
+  }
+
+  .pitch-toolbar {
+    height: 25px;
+    padding-bottom: 6px;
+  }
+
+  .pitch {
+    aspect-ratio: 1.82;
+  }
+
+  .formation {
+    padding-block: 3.5%;
+  }
+
+  .player-card {
+    width: clamp(76px, 7vw, 102px);
+  }
+
+  .player-token {
+    width: 42px;
+    height: 45px;
+    font-size: 18px;
+  }
+
+  .player-copy {
+    padding: 4px 5px 3px;
+  }
+
+  .player-copy strong {
+    font-size: 9px;
+  }
+
+  .control-panel {
+    gap: 15px;
+    padding: 19px 21px 18px;
+  }
+
+  .panel-intro {
+    padding-bottom: 13px;
+  }
+
+  .panel-intro h2 {
+    margin-block: 3px 5px;
+    font-size: 36px;
+  }
+
+  .progress-block strong {
+    font-size: 34px;
+  }
+
+  .progress-track {
+    margin-top: 9px;
+  }
+
+  .game-message {
+    min-height: 36px;
+    padding: 9px 11px;
+  }
+
+  .strikes {
+    padding-top: 13px;
+  }
+
+  .panel-actions {
+    padding-top: 13px;
+  }
+
+  .archive-strip {
+    min-height: 26px;
+    padding: 6px 10px;
+  }
+}
+
 @media (max-width: 1040px) {
   .game-layout {
     grid-template-columns: minmax(0, 1fr);
