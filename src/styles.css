@@ -923,55 +923,80 @@ main {
   }
 
   .site-header {
-    min-height: 50px;
+    min-height: 40px;
+  }
+
+  .brand {
+    gap: 7px;
   }
 
   .brand-ball {
-    width: 28px;
+    width: 22px;
+    border-width: 2px;
+    box-shadow: 2px 2px 0 var(--tomato);
   }
 
   .brand strong {
-    font-size: 23px;
+    font-size: 20px;
+  }
+
+  .header-actions {
+    gap: 8px;
+  }
+
+  .mode-switch {
+    padding: 2px;
   }
 
   .mode-switch button {
-    min-width: 76px;
-    min-height: 28px;
-    padding-inline: 11px;
+    min-width: 68px;
+    min-height: 24px;
+    padding-inline: 8px;
+    font-size: 9px;
   }
 
   .icon-button {
-    width: 34px;
+    width: 29px;
+    box-shadow: 2px 2px 0 rgba(16, 34, 45, 0.16);
+  }
+
+  .icon-button svg {
+    width: 14px;
   }
 
   main {
-    padding-top: 8px;
+    padding-top: 4px;
   }
 
   .match-heading {
     max-width: 1120px;
-    grid-template-columns: 52px minmax(0, 1fr) auto;
-    gap: 12px;
-    margin-bottom: 7px;
+    grid-template-columns: 46px minmax(0, 1fr) auto;
+    gap: 10px;
+    margin-bottom: 6px;
   }
 
   .club-stamp {
-    width: 48px;
-    box-shadow: 4px 4px 0 var(--tomato);
+    width: 42px;
+    box-shadow: 3px 3px 0 var(--tomato);
   }
 
   .club-stamp span {
-    width: 31px;
-    font-size: 21px;
+    width: 27px;
+    font-size: 18px;
+  }
+
+  .match-kicker {
+    margin-bottom: 2px;
+    font-size: 7px;
   }
 
   .club-name {
-    font-size: clamp(42px, 4.3vw, 55px);
+    font-size: clamp(36px, 3.8vw, 48px);
   }
 
   .season {
-    padding: 4px 7px 3px;
-    font-size: 11px;
+    padding: 3px 6px 2px;
+    font-size: 9px;
   }
 
   .formation-label {
@@ -980,7 +1005,7 @@ main {
   }
 
   .formation-label strong {
-    font-size: 18px;
+    font-size: 16px;
   }
 
   .game-board {
@@ -1040,11 +1065,11 @@ main {
 
   .panel-intro h2 {
     margin-block: 2px 3px;
-    font-size: 27px;
+    font-size: 24px;
   }
 
   .panel-intro p {
-    font-size: 10px;
+    font-size: 9px;
     line-height: 1.3;
   }
 
