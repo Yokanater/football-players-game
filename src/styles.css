@@ -1039,11 +1039,11 @@ main {
   }
 
   .site-header {
-    min-height: 112px;
+    min-height: 96px;
     align-content: center;
     flex-wrap: wrap;
-    gap: 8px;
-    padding: 12px 0;
+    gap: 7px;
+    padding: 8px 0 6px;
   }
 
   .brand {
@@ -1051,11 +1051,11 @@ main {
   }
 
   .brand strong {
-    font-size: 25px;
+    font-size: 23px;
   }
 
   .brand-ball {
-    width: 31px;
+    width: 29px;
   }
 
   .header-actions {
@@ -1076,23 +1076,24 @@ main {
   }
 
   main {
-    padding-top: 23px;
+    padding-top: 13px;
   }
 
   .match-heading {
-    grid-template-columns: 56px minmax(0, 1fr);
-    gap: 12px;
-    margin-bottom: 14px;
+    grid-template-columns: 50px minmax(0, 1fr);
+    gap: 9px;
+    margin-bottom: 10px;
+    align-items: center;
   }
 
   .club-stamp {
-    width: 52px;
-    box-shadow: 4px 4px 0 var(--tomato);
+    width: 46px;
+    box-shadow: 3px 3px 0 var(--tomato);
   }
 
   .club-stamp span {
-    width: 32px;
-    font-size: 22px;
+    width: 29px;
+    font-size: 20px;
   }
 
   .match-kicker {
@@ -1101,18 +1102,18 @@ main {
 
   .match-heading h1 {
     align-items: flex-end;
-    gap: 7px;
+    gap: 5px;
   }
 
   .club-name {
     overflow-wrap: anywhere;
-    font-size: clamp(39px, 13vw, 57px);
+    font-size: clamp(36px, 12vw, 50px);
     line-height: 0.84;
   }
 
   .season {
-    padding: 4px 6px 3px;
-    font-size: 8px;
+    padding: 3px 5px 2px;
+    font-size: 7px;
   }
 
   .formation-label {
@@ -1120,19 +1121,19 @@ main {
     grid-row: 2;
     justify-self: start;
     min-width: 60px;
-    margin-top: -4px;
-    padding: 5px 8px 4px;
+    margin-top: -1px;
+    padding: 4px 7px 3px;
   }
 
   .formation-label strong {
-    font-size: 18px;
+    font-size: 16px;
   }
 
   .game-board {
-    margin-inline: -12px;
-    border-right: 0;
-    border-left: 0;
-    box-shadow: none;
+    width: 100%;
+    margin-inline: auto;
+    border-inline: 3px solid var(--ink);
+    box-shadow: 5px 5px 0 rgba(16, 34, 45, 0.14);
   }
 
   .pitch-wrap {
@@ -1141,7 +1142,7 @@ main {
 
   .pitch-toolbar {
     height: 27px;
-    padding-inline: 2px;
+    padding-inline: 7px 2px;
     font-size: 7px;
   }
 
@@ -1182,7 +1183,7 @@ main {
   }
 
   .player-card {
-    width: min(22vw, 76px);
+    width: min(21vw, 74px);
     gap: 2px;
   }
 
