@@ -298,7 +298,6 @@ export function App() {
               <div className="panel-intro">
                 <span className="eyebrow">Three strikes</span>
                 <h2>Name the team sheet</h2>
-                <p>Find the eleven players with the most league starts.</p>
               </div>
 
               <div className="progress-block">
