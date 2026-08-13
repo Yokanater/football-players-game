@@ -86,11 +86,14 @@ a:focus-visible {
 }
 
 .site-header {
+  width: 100%;
+  max-width: 1360px;
   height: 58px;
   flex: 0 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  margin: 0 auto;
 }
 
 .brand {
